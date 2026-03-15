@@ -1,0 +1,1669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PatchPilot v3.1 — Hybrid AI Security Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ──────────────── CSS Reset & Variables ──────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      /* Palette */
+      --bg:         #05080f;
+      --bg2:        #080d17;
+      --surface:    #0b1221;
+      --surface2:   #0e1729;
+      --surface3:   #111e33;
+      --border:     #162236;
+      --border2:    #1e3050;
+      --border3:    #264070;
+
+      /* Accents */
+      --blue:       #3b82f6;
+      --blue-bright:#60a5fa;
+      --blue-dim:   #1d4ed8;
+      --blue-glow:  rgba(59,130,246,0.12);
+      --cyan:       #06b6d4;
+      --cyan-glow:  rgba(6,182,212,0.1);
+      --green:      #10b981;
+      --green-bright:#34d399;
+      --green-glow: rgba(16,185,129,0.12);
+      --red:        #ef4444;
+      --red-bright: #f87171;
+      --red-glow:   rgba(239,68,68,0.12);
+      --amber:      #f59e0b;
+      --amber-bright:#fbbf24;
+      --amber-glow: rgba(245,158,11,0.1);
+      --purple:     #a855f7;
+      --purple-bright:#c084fc;
+      --purple-glow:rgba(168,85,247,0.12);
+
+      /* Text */
+      --text:       #dde6f0;
+      --text-dim:   #8da4c0;
+      --text-muted: #4a6180;
+      --text-faint: #283a52;
+
+      /* Typography */
+      --font-ui:    'IBM Plex Sans', system-ui, sans-serif;
+      --font-mono:  'IBM Plex Mono', 'Fira Code', ui-monospace, monospace;
+
+      /* Sizing */
+      --panel-w:    288px;
+      --radius-sm:  6px;
+      --radius-md:  10px;
+      --radius-lg:  14px;
+      --radius-xl:  18px;
+    }
+
+    html, body { height: 100%; overflow: hidden; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-ui);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    /* ──────────────────── Grid Dot Background ──────────────── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(59,130,246,0.04) 0%, transparent 60%),
+        radial-gradient(rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 28px 28px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ──────────────────── Layout Skeleton ──────────────────── */
+    .app {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ──────────────────── Top Bar ───────────────────────────── */
+    .topbar {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 0;
+      height: 48px;
+      padding: 0 20px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      z-index: 10;
+    }
+
+    .topbar::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--blue), transparent);
+      opacity: 0.4;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-right: 20px;
+    }
+
+    .brand-shield {
+      width: 28px; height: 28px;
+      background: linear-gradient(135deg, var(--blue-dim), var(--cyan));
+      border-radius: 7px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px;
+      box-shadow: 0 0 12px rgba(59,130,246,0.3);
+    }
+
+    .brand-name {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.5px;
+    }
+
+    .brand-ver {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--blue);
+      background: var(--blue-glow);
+      border: 1px solid rgba(59,130,246,0.25);
+      padding: 1px 6px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+    }
+
+    .topbar-sep {
+      width: 1px; height: 22px;
+      background: var(--border2);
+      margin: 0 16px;
+    }
+
+    .topbar-tag {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      white-space: nowrap;
+    }
+
+    .topbar-right {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .sys-indicator {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .sys-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      transition: all 0.3s;
+      flex-shrink: 0;
+    }
+    .sys-dot.idle   { background: var(--text-faint); }
+    .sys-dot.run    { background: var(--blue); box-shadow: 0 0 8px var(--blue); animation: blink 1.2s ease-in-out infinite; }
+    .sys-dot.ok     { background: var(--green); box-shadow: 0 0 6px var(--green); }
+    .sys-dot.fail   { background: var(--red); box-shadow: 0 0 6px var(--red); }
+
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.35} }
+
+    /* ──────────────────── Main Body ─────────────────────────── */
+    .main-body {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* ──────────────────── Left Panel ────────────────────────── */
+    .left-panel {
+      width: var(--panel-w);
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .panel-section {
+      padding: 16px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-label {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .panel-label::before {
+      content: '';
+      width: 2px; height: 10px;
+      background: var(--blue);
+      border-radius: 2px;
+    }
+
+    /* Upload Drop Zone */
+    .drop-zone {
+      position: relative;
+      border: 1.5px dashed var(--border3);
+      border-radius: var(--radius-lg);
+      padding: 22px 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: var(--surface2);
+      overflow: hidden;
+    }
+    .drop-zone::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, var(--blue-glow), transparent);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .drop-zone:hover { border-color: var(--blue); }
+    .drop-zone:hover::before { opacity: 1; }
+    .drop-zone.drag-over { border-color: var(--cyan); background: var(--cyan-glow); }
+    .drop-zone input[type="file"] {
+      position: absolute; inset: 0;
+      opacity: 0; cursor: pointer;
+      width: 100%; height: 100%;
+    }
+
+    .dz-icon {
+      font-size: 26px;
+      margin-bottom: 8px;
+      line-height: 1;
+    }
+    .dz-text {
+      font-size: 12px;
+      color: var(--text-dim);
+      margin-bottom: 3px;
+    }
+    .dz-text em { font-style: normal; color: var(--blue); font-weight: 600; }
+    .dz-hint {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    /* File chip (after selection) */
+    .file-chip {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--surface3);
+      border: 1px solid var(--border2);
+      border-radius: var(--radius-md);
+      margin-top: 8px;
+    }
+    .file-chip.show { display: flex; }
+
+    .chip-ext {
+      width: 34px; height: 34px;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 9px; font-weight: 800;
+      letter-spacing: -0.5px;
+      flex-shrink: 0;
+    }
+    .chip-ext.web { background: rgba(59,130,246,0.15); color: var(--blue); border: 1px solid rgba(59,130,246,0.3); }
+    .chip-ext.apk { background: rgba(168,85,247,0.15); color: var(--purple); border: 1px solid rgba(168,85,247,0.3); }
+
+    .chip-info { flex: 1; min-width: 0; }
+    .chip-name {
+      font-size: 12px; font-weight: 600;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .chip-meta {
+      font-family: var(--font-mono);
+      font-size: 10px; color: var(--text-muted);
+      margin-top: 1px;
+    }
+    .chip-type {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      margin-top: 2px;
+    }
+    .chip-type.web { color: var(--blue); }
+    .chip-type.apk { color: var(--purple); }
+
+    /* Mode tag */
+    .mode-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .mode-tag.none { background: rgba(74,97,128,0.1); color: var(--text-muted); border: 1px solid var(--border2); }
+    .mode-tag.web  { background: var(--blue-glow); color: var(--blue); border: 1px solid rgba(59,130,246,0.3); }
+    .mode-tag.apk  { background: var(--purple-glow); color: var(--purple); border: 1px solid rgba(168,85,247,0.3); }
+
+    /* Options */
+    .opt-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 10px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    .opt-label { font-size: 12px; color: var(--text-dim); }
+    .opt-label small { display: block; font-size: 10px; color: var(--text-muted); line-height: 1.3; margin-top: 1px; }
+
+    /* Toggle */
+    .toggle { position: relative; width: 36px; height: 20px; flex-shrink: 0; }
+    .toggle input { opacity:0; width:0; height:0; }
+    .slider {
+      position: absolute; inset: 0;
+      background: var(--border2);
+      border-radius: 20px; cursor: pointer;
+      transition: .2s;
+    }
+    .slider::before {
+      content: '';
+      position: absolute;
+      width: 14px; height: 14px;
+      left: 3px; top: 3px;
+      background: white; border-radius: 50%;
+      transition: .2s;
+    }
+    .toggle input:checked + .slider { background: var(--blue); }
+    .toggle input:checked + .slider::before { transform: translateX(16px); }
+
+    /* Styled select */
+    .sel {
+      background: var(--surface3);
+      border: 1px solid var(--border2);
+      border-radius: 5px;
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 4px 8px;
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .sel:focus { border-color: var(--blue); }
+
+    /* Spacer */
+    .panel-spacer { flex: 1; }
+
+    /* Run button */
+    .run-btn {
+      margin: 14px;
+      padding: 12px 0;
+      width: calc(100% - 28px);
+      background: linear-gradient(135deg, #1e40af, var(--blue-dim));
+      border: 1px solid rgba(59,130,246,0.3);
+      border-radius: var(--radius-md);
+      color: white;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.2s;
+    }
+    .run-btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.08), transparent);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .run-btn:hover:not(:disabled)::after { opacity: 1; }
+    .run-btn:hover:not(:disabled) {
+      border-color: rgba(59,130,246,0.6);
+      box-shadow: 0 6px 24px rgba(59,130,246,0.25);
+      transform: translateY(-1px);
+    }
+    .run-btn:active:not(:disabled) { transform: translateY(0); }
+    .run-btn:disabled { background: var(--surface3); color: var(--text-muted); cursor: not-allowed; border-color: var(--border2); }
+    .run-btn.scanning {
+      animation: scan-pulse 2s infinite;
+    }
+    @keyframes scan-pulse {
+      0%,100% { box-shadow: 0 0 0 0 rgba(59,130,246,0.3); }
+      50%      { box-shadow: 0 0 0 6px rgba(59,130,246,0); }
+    }
+
+    .run-id-line {
+      display: none;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--text-muted);
+      padding: 0 14px 12px;
+    }
+
+    /* ──────────────────── Right Dashboard ───────────────────── */
+    .dashboard {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    /* ──────────────────── Progress Bar ──────────────────────── */
+    .prog-bar-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .prog-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .prog-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .prog-pct {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--blue);
+      min-width: 36px;
+      text-align: right;
+    }
+
+    .prog-track {
+      height: 3px;
+      background: var(--border2);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .prog-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--blue-dim), var(--cyan));
+      border-radius: 3px;
+      transition: width 0.5s ease;
+      position: relative;
+    }
+    .prog-fill::after {
+      content: '';
+      position: absolute;
+      right: 0; top: 0; bottom: 0;
+      width: 20px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4));
+    }
+
+    /* ──────────────────── Pipeline Section ───────────────────── */
+    .pipeline-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 14px 16px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .decode-pill {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 5px;
+    }
+    .decode-pill.show { display: inline-flex; }
+    .decode-pill.pend { background: var(--amber-glow); color: var(--amber); border: 1px solid rgba(245,158,11,0.3); }
+    .decode-pill.ok   { background: var(--green-glow); color: var(--green); border: 1px solid rgba(16,185,129,0.3); }
+    .decode-pill.fail { background: var(--red-glow); color: var(--red); border: 1px solid rgba(239,68,68,0.3); }
+
+    .pipeline-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+      gap: 8px;
+    }
+
+    /* Agent card */
+    .agent-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 10px 9px;
+      transition: all 0.25s;
+      position: relative;
+      min-width: 0;
+    }
+
+    .agent-card.active {
+      border-color: var(--blue);
+      background: linear-gradient(135deg, rgba(59,130,246,0.07), rgba(6,182,212,0.03));
+      box-shadow:
+        0 0 0 1px rgba(59,130,246,0.2) inset,
+        0 4px 16px rgba(59,130,246,0.08);
+    }
+
+    .agent-card.done {
+      border-color: rgba(16,185,129,0.35);
+      background: rgba(16,185,129,0.03);
+    }
+
+    .agent-card.err {
+      border-color: rgba(239,68,68,0.35);
+      background: var(--red-glow);
+    }
+
+    .agent-num {
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      background: var(--border2);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 9px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 7px;
+      transition: all 0.25s;
+      flex-shrink: 0;
+    }
+    .agent-card.active .agent-num { background: var(--blue); color: white; box-shadow: 0 0 8px rgba(59,130,246,0.5); }
+    .agent-card.done   .agent-num { background: var(--green); color: white; }
+    .agent-card.err    .agent-num { background: var(--red); color: white; }
+
+    .agent-name {
+      font-size: 11px; font-weight: 700;
+      color: var(--text);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      margin-bottom: 3px;
+    }
+
+    .agent-desc {
+      font-size: 9.5px;
+      color: var(--text-muted);
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 27px;
+    }
+
+    .agent-status-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 7px;
+    }
+
+    .agent-dot {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: var(--text-faint);
+      flex-shrink: 0;
+      transition: all 0.25s;
+    }
+    .agent-card.active .agent-dot { background: var(--blue); box-shadow: 0 0 5px var(--blue); animation: blink 1.1s infinite; }
+    .agent-card.done   .agent-dot { background: var(--green); }
+    .agent-card.err    .agent-dot { background: var(--red); }
+
+    .agent-status-txt {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .agent-card.active .agent-status-txt { color: var(--blue); }
+    .agent-card.done   .agent-status-txt { color: var(--green); }
+    .agent-card.err    .agent-status-txt { color: var(--red); }
+
+    /* ──────────────────── KPI Row ───────────────────────────── */
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 14px 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--kc, var(--blue));
+      opacity: 0.6;
+    }
+
+    .kpi-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0; right: 0;
+      width: 60px; height: 60px;
+      background: radial-gradient(circle at 100% 100%, var(--kc, var(--blue)), transparent 70%);
+      opacity: 0.04;
+    }
+
+    .kpi-lbl {
+      font-family: var(--font-mono);
+      font-size: 9px; font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 7px;
+    }
+
+    .kpi-val {
+      font-family: var(--font-mono);
+      font-size: 26px; font-weight: 700;
+      color: var(--kc, var(--blue));
+      line-height: 1;
+      margin-bottom: 5px;
+    }
+    .kpi-val.sm { font-size: 16px; }
+
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* ──────────────────── Main Content Row ──────────────────── */
+    .content-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      min-height: 0;
+    }
+
+    /* ──────────────────── Findings Card ─────────────────────── */
+    .findings-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .findings-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px 10px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .tab-row {
+      display: flex;
+      gap: 5px;
+      padding: 8px 14px 0;
+      flex-shrink: 0;
+    }
+
+    .tab {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      color: var(--text-muted);
+      font-family: var(--font-ui);
+      font-size: 11px; font-weight: 600;
+      padding: 3px 11px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tab:hover { color: var(--text); border-color: var(--border2); }
+    .tab.on {
+      background: var(--blue-glow);
+      border-color: rgba(59,130,246,0.4);
+      color: var(--blue);
+    }
+
+    .finding-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 10px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .finding-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      transition: border-color 0.15s;
+    }
+    .finding-row:hover { border-color: var(--border2); }
+
+    .sev {
+      font-family: var(--font-mono);
+      font-size: 8px; font-weight: 800;
+      padding: 2px 5px;
+      border-radius: 3px;
+      flex-shrink: 0;
+      margin-top: 1px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .sev.critical { background: rgba(239,68,68,0.18); color: var(--red-bright); border: 1px solid rgba(239,68,68,0.25); }
+    .sev.high     { background: rgba(249,115,22,0.15); color: #fb923c;           border: 1px solid rgba(249,115,22,0.25); }
+    .sev.medium   { background: rgba(245,158,11,0.15); color: var(--amber-bright);border: 1px solid rgba(245,158,11,0.25); }
+    .sev.low      { background: rgba(16,185,129,0.12); color: var(--green-bright);border: 1px solid rgba(16,185,129,0.2); }
+    .sev.info     { background: rgba(74,97,128,0.1);   color: var(--text-muted); border: 1px solid var(--border2); }
+
+    .f-info { flex: 1; min-width: 0; }
+    .f-title {
+      font-size: 12px; font-weight: 600;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .f-meta {
+      font-family: var(--font-mono);
+      font-size: 9.5px; color: var(--text-muted);
+      margin-top: 2px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    .f-empty {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 12px;
+      padding: 24px 0;
+    }
+    .f-empty-icon { font-size: 22px; margin-bottom: 6px; }
+
+    /* ──────────────────── Event Console ─────────────────────── */
+    .console-card {
+      background: #040810;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .console-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .c-dots { display: flex; gap: 5px; }
+    .c-dot {
+      width: 9px; height: 9px; border-radius: 50%;
+    }
+    .c-dot:nth-child(1) { background: #ef4444; }
+    .c-dot:nth-child(2) { background: #f59e0b; }
+    .c-dot:nth-child(3) { background: #10b981; }
+
+    .console-title {
+      font-family: var(--font-mono);
+      font-size: 10px; color: var(--text-muted);
+      flex: 1;
+    }
+
+    .clr-btn {
+      background: none;
+      border: 1px solid var(--border2);
+      border-radius: 4px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 9px;
+      padding: 2px 7px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .clr-btn:hover { color: var(--text); border-color: var(--border3); }
+
+    .console-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .log-line {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      line-height: 1.65;
+    }
+    .lt  { color: var(--border3); flex-shrink: 0; font-size: 10px; }
+    .ltg { flex-shrink: 0; font-weight: 700; }
+    .ltg.i { color: var(--blue); }
+    .ltg.s { color: var(--green); }
+    .ltg.w { color: var(--amber); }
+    .ltg.e { color: var(--red); }
+    .lm  { color: #4a6b8a; word-break: break-all; }
+    .lm.i { color: #6b8db0; }
+    .lm.s { color: #5aad8c; }
+    .lm.w { color: #a07040; }
+    .lm.e { color: #a04040; }
+
+    /* ──────────────────── Artifacts Section ─────────────────── */
+    .artifacts-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 14px 16px;
+    }
+
+    .artifacts-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .artifact-link {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 13px;
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: var(--radius-md);
+      text-decoration: none;
+      color: var(--text);
+      transition: all 0.2s;
+      min-width: 0;
+      max-width: 240px;
+    }
+    .artifact-link:hover {
+      border-color: var(--blue);
+      background: var(--blue-glow);
+      color: var(--blue-bright);
+    }
+    .a-icon { font-size: 17px; flex-shrink: 0; }
+    .a-label { min-width: 0; }
+    .a-name {
+      display: block;
+      font-size: 12px; font-weight: 600;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .a-sub {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      max-width: 160px;
+    }
+    .artifact-link:hover .a-sub { color: rgba(59,130,246,0.7); }
+
+    .verdict-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-family: var(--font-mono);
+      font-size: 11px; font-weight: 800;
+      letter-spacing: 1px;
+    }
+    .verdict-pill.accept { background: var(--green-glow); color: var(--green); border: 1px solid rgba(16,185,129,0.3); }
+    .verdict-pill.reject { background: var(--red-glow); color: var(--red); border: 1px solid rgba(239,68,68,0.3); }
+    .verdict-pill.pend   { background: rgba(74,97,128,0.1); color: var(--text-muted); border: 1px solid var(--border2); }
+
+    .no-artifacts {
+      color: var(--text-muted);
+      font-size: 12px;
+      font-family: var(--font-mono);
+    }
+
+    /* ──────────────────── Scrollbars ────────────────────────── */
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--border3); }
+
+    /* ──────────────────── Responsive ────────────────────────── */
+    @media (max-width: 1200px) {
+      .kpi-row { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 1000px) {
+      .content-row { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 860px) {
+      .main-body { flex-direction: column; overflow-y: auto; }
+      .left-panel { width: 100%; max-height: 420px; }
+      .dashboard { overflow-y: visible; }
+    }
+    @media (max-width: 620px) {
+      .kpi-row { grid-template-columns: 1fr 1fr; }
+      .pipeline-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ══════════════════ TOP BAR ══════════════════ -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-shield">🛡</div>
+      <span class="brand-name">PatchPilot</span>
+      <span class="brand-ver">v3.1</span>
+    </div>
+    <div class="topbar-sep"></div>
+    <span class="topbar-tag">Hybrid AI · Web &amp; Android Security</span>
+    <div class="topbar-right">
+      <div class="sys-indicator">
+        <div class="sys-dot idle" id="sysDot"></div>
+        <span id="sysLabel" style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted);">IDLE</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ══════════════════ MAIN ══════════════════ -->
+  <div class="main-body">
+
+    <!-- ════════ LEFT PANEL ════════ -->
+    <aside class="left-panel">
+
+      <!-- Upload -->
+      <div class="panel-section">
+        <div class="panel-label">Artifact</div>
+        <div class="drop-zone" id="dropZone">
+          <input type="file" id="fileInput" accept=".html,.htm,.js,.zip,.apk" />
+          <div class="dz-icon">📁</div>
+          <div class="dz-text">Drop file or <em>browse</em></div>
+          <div class="dz-hint">.html · .js · .zip · .apk</div>
+        </div>
+
+        <div class="file-chip" id="fileChip">
+          <div class="chip-ext web" id="chipExt">WEB</div>
+          <div class="chip-info">
+            <div class="chip-name" id="chipName">—</div>
+            <div class="chip-meta" id="chipMeta">— KB</div>
+            <div class="chip-type web" id="chipType">Web Workflow</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mode -->
+      <div class="panel-section">
+        <div class="panel-label">Detection Mode</div>
+        <div id="modeTag" class="mode-tag none">No file selected</div>
+      </div>
+
+      <!-- Options -->
+      <div class="panel-section">
+        <div class="panel-label">Options</div>
+        <div style="display:flex;flex-direction:column;gap:7px;">
+          <div class="opt-row">
+            <div class="opt-label">
+              Ollama Patching
+              <small>AI-assisted patch mode</small>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="useOllama" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="opt-row" id="modelRow" style="opacity:.38;pointer-events:none;">
+            <div class="opt-label">LLM Model</div>
+            <select class="sel" id="ollamaModel">
+              <option value="phi3:mini">phi3:mini</option>
+              <option value="tinyllama">tinyllama</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-spacer"></div>
+
+      <!-- Run button -->
+      <button class="run-btn" id="runBtn" disabled>⚡&nbsp;&nbsp;Run Security Scan</button>
+      <div class="run-id-line" id="runIdLine"></div>
+
+    </aside>
+
+    <!-- ════════ DASHBOARD ════════ -->
+    <main class="dashboard">
+
+      <!-- Progress Bar -->
+      <div class="prog-bar-wrap">
+        <div class="prog-header">
+          <span class="prog-label" id="progLabel">Waiting for input…</span>
+          <span class="prog-pct" id="progPct">0%</span>
+        </div>
+        <div class="prog-track">
+          <div class="prog-fill" id="progFill"></div>
+        </div>
+      </div>
+
+      <!-- Pipeline -->
+      <div class="pipeline-card">
+        <div class="card-header">
+          <span class="card-title">Agent Pipeline</span>
+          <div class="decode-pill pend" id="decodePill">⏳ Decode Pending</div>
+        </div>
+        <div class="pipeline-grid" id="pipelineGrid">
+          <!-- Built by JS -->
+        </div>
+      </div>
+
+      <!-- KPI Row -->
+      <div class="kpi-row">
+        <div class="kpi-card" style="--kc:var(--cyan)">
+          <div class="kpi-lbl">Artifact Type</div>
+          <div class="kpi-val sm" id="kType">—</div>
+          <div class="kpi-sub" id="kTypeMode">Awaiting upload</div>
+        </div>
+        <div class="kpi-card" style="--kc:var(--amber)">
+          <div class="kpi-lbl">Findings Before</div>
+          <div class="kpi-val" id="kBefore">—</div>
+          <div class="kpi-sub">Pre-patch vulnerabilities</div>
+        </div>
+        <div class="kpi-card" style="--kc:var(--green)">
+          <div class="kpi-lbl">Findings After</div>
+          <div class="kpi-val" id="kAfter">—</div>
+          <div class="kpi-sub">Post-patch residual</div>
+        </div>
+        <div class="kpi-card" style="--kc:var(--blue)">
+          <div class="kpi-lbl">Verdict</div>
+          <div class="kpi-val sm" id="kVerdict">—</div>
+          <div class="kpi-sub" id="kVerdictSub">Pending scan</div>
+        </div>
+      </div>
+
+      <!-- Findings + Console -->
+      <div class="content-row">
+
+        <!-- Findings Card -->
+        <div class="findings-card">
+          <div class="findings-header">
+            <span class="card-title" id="findTitle">Vulnerability Findings</span>
+            <div id="apkDecodeBadge" class="decode-pill" style="display:none;"></div>
+          </div>
+          <div class="tab-row">
+            <button class="tab on" id="tabB" onclick="showTab('before')">Before Patch</button>
+            <button class="tab"    id="tabA" onclick="showTab('after')">After Patch</button>
+          </div>
+          <div class="finding-list" id="listBefore">
+            <div class="f-empty">
+              <div class="f-empty-icon">🔍</div>
+              No scan results yet.
+            </div>
+          </div>
+          <div class="finding-list" id="listAfter" style="display:none;">
+            <div class="f-empty">
+              <div class="f-empty-icon">🔍</div>
+              No scan results yet.
+            </div>
+          </div>
+        </div>
+
+        <!-- Event Console -->
+        <div class="console-card">
+          <div class="console-bar">
+            <div class="c-dots">
+              <div class="c-dot"></div>
+              <div class="c-dot"></div>
+              <div class="c-dot"></div>
+            </div>
+            <span class="console-title">patchpilot — event console</span>
+            <button class="clr-btn" onclick="clearLog()">Clear</button>
+          </div>
+          <div class="console-body" id="consoleBody">
+            <div class="log-line">
+              <span class="lt">00:00:00</span>
+              <span class="ltg i">[SYS]</span>
+              <span class="lm i">PatchPilot v3.1 ready. Select an artifact to begin.</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Artifacts Section -->
+      <div class="artifacts-card" id="artifactsCard" style="display:none;">
+        <div class="card-header">
+          <span class="card-title">Outputs &amp; Artifacts</span>
+          <div class="verdict-pill pend" id="vPill">—</div>
+        </div>
+        <div class="artifacts-row" id="artifactsRow">
+          <span class="no-artifacts">No artifacts available.</span>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+
+<script>
+/* ══════════════════════════════════════════════════
+   STATE
+══════════════════════════════════════════════════ */
+let scanResult      = null;
+let simTimer        = null;
+let mode            = 'web';   // 'web' | 'apk'
+let t0              = null;    // scan start time
+
+/* ══════════════════════════════════════════════════
+   PIPELINE DEFINITIONS
+══════════════════════════════════════════════════ */
+const WEB_STAGES = [
+  { name: 'Intake',         desc: 'Receive & unpack artifact into sandbox' },
+  { name: 'Web Scanner',    desc: 'Scan HTML/JS/CSS — XSS, eval, HTTP refs' },
+  { name: 'Normalizer',     desc: 'Normalize finding schema & map severities' },
+  { name: 'Classifier',     desc: 'ML model predicts vuln category + confidence' },
+  { name: 'RAG Retriever',  desc: 'Fetch patch guidance from knowledge base' },
+  { name: 'Patch Strategy', desc: 'Route each finding: deterministic vs Ollama' },
+  { name: 'Patcher',        desc: 'Apply targeted patches to vulnerable files' },
+  { name: 'Validator',      desc: 'Re-scan patched sandbox; diff before/after' },
+  { name: 'Exploit Check',  desc: 'Lightweight exploit heuristic verification' },
+  { name: 'Report',         desc: 'Build and sign HTML security report' },
+];
+
+const APK_STAGES = [
+  { name: 'Intake',         desc: 'Stage APK into run sandbox directory' },
+  { name: 'APK Decode',     desc: 'Extract AndroidManifest.xml & ZIP entries' },
+  { name: 'APK Scanner',    desc: 'Scan permissions, exports, debug & secrets' },
+  { name: 'Normalizer',     desc: 'Normalize finding schema & severity counts' },
+  { name: 'Classifier',     desc: 'ML classifier enriches each APK finding' },
+  { name: 'RAG Retriever',  desc: 'Retrieve Android security guidance docs' },
+  { name: 'Patch Strategy', desc: 'Mark all APK findings as report-only' },
+  { name: 'Validator',      desc: 'Verify artifact integrity post-analysis' },
+  { name: 'Report',         desc: 'Generate Android security analysis report' },
+];
+
+const WEB_LOG_MSGS = [
+  'Reading file headers, detecting artifact type…',
+  'Initialising web scanner rules (PP-WEB-001…005)…',
+  'Normalising finding schema, mapping severity levels…',
+  'Running ML vulnerability classifier on enriched findings…',
+  'Querying HF retriever and patch knowledge base…',
+  'Strategy agent routing findings to patch handlers…',
+  'Deterministic HTML patcher applying targeted fixes…',
+  'Validator re-scanning patched sandbox files…',
+  'Running lightweight exploit-verification heuristics…',
+  'Building and signing HTML security report…',
+];
+
+const APK_LOG_MSGS = [
+  'Staging APK to run sandbox directory…',
+  'Opening APK as ZIP, locating AndroidManifest.xml…',
+  'Scanning permissions, exported components & debug flags…',
+  'Normalising APK findings and counting severity levels…',
+  'ML classifier enriching each APK finding with labels…',
+  'Querying knowledge base for Android security guidance…',
+  'Marking all APK findings as report-only (no patch applied)…',
+  'Confirming APK artifact integrity post-analysis…',
+  'Generating Android security analysis HTML report…',
+];
+
+/* ══════════════════════════════════════════════════
+   PIPELINE RENDER
+══════════════════════════════════════════════════ */
+function buildPipeline(stages) {
+  const g = document.getElementById('pipelineGrid');
+  g.innerHTML = stages.map((s, i) => `
+    <div class="agent-card" id="ag${i}">
+      <div class="agent-num">${i + 1}</div>
+      <div class="agent-name" title="${esc(s.name)}">${esc(s.name)}</div>
+      <div class="agent-desc">${esc(s.desc)}</div>
+      <div class="agent-status-row">
+        <div class="agent-dot"></div>
+        <span class="agent-status-txt" id="agt${i}">Waiting</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function setAgent(i, cls, txt) {
+  const c = document.getElementById(`ag${i}`);
+  if (!c) return;
+  c.className = `agent-card ${cls}`;
+  document.getElementById(`agt${i}`).textContent = txt;
+}
+
+function resetPipeline(stages) {
+  stages.forEach((_, i) => setAgent(i, '', 'Waiting'));
+}
+
+/* ══════════════════════════════════════════════════
+   PROGRESS
+══════════════════════════════════════════════════ */
+function setProgress(pct, label) {
+  document.getElementById('progFill').style.width = pct + '%';
+  document.getElementById('progPct').textContent  = Math.round(pct) + '%';
+  if (label !== undefined) document.getElementById('progLabel').textContent = label;
+}
+
+/* ══════════════════════════════════════════════════
+   CONSOLE LOG
+══════════════════════════════════════════════════ */
+function clearLog() { document.getElementById('consoleBody').innerHTML = ''; }
+
+function log(msg, type = 'i') {
+  const el  = document.getElementById('consoleBody');
+  const now = t0
+    ? new Date(Date.now() - t0).toISOString().slice(11, 19)
+    : new Date().toISOString().slice(11, 19);
+  const tags = { i: '[INF]', s: '[OK ]', w: '[WRN]', e: '[ERR]' };
+  const line = document.createElement('div');
+  line.className = 'log-line';
+  line.innerHTML = `
+    <span class="lt">${now}</span>
+    <span class="ltg ${type}">${tags[type] || '[INF]'}</span>
+    <span class="lm ${type}">${esc(msg)}</span>
+  `;
+  el.appendChild(line);
+  el.scrollTop = el.scrollHeight;
+}
+
+/* ══════════════════════════════════════════════════
+   STATUS DOT
+══════════════════════════════════════════════════ */
+function setSys(state, label) {
+  document.getElementById('sysDot').className  = `sys-dot ${state}`;
+  document.getElementById('sysLabel').textContent = label;
+}
+
+/* ══════════════════════════════════════════════════
+   FINDINGS TABS
+══════════════════════════════════════════════════ */
+function showTab(which) {
+  const isBefore = which === 'before';
+  document.getElementById('listBefore').style.display = isBefore ? 'flex' : 'none';
+  document.getElementById('listAfter').style.display  = isBefore ? 'none' : 'flex';
+  document.getElementById('tabB').classList.toggle('on', isBefore);
+  document.getElementById('tabA').classList.toggle('on', !isBefore);
+}
+
+function renderFindings(findings, containerId) {
+  const c = document.getElementById(containerId);
+  if (!findings || findings.length === 0) {
+    c.innerHTML = `<div class="f-empty"><div class="f-empty-icon">✅</div>Clean — no findings in this state.</div>`;
+    return;
+  }
+  c.innerHTML = findings.map(f => {
+    const sev       = (f.severity || 'info').toLowerCase();
+    const ruleId    = f.rule_id    || '';
+    const vuln      = f.vuln_type  || f.classification?.label || '';
+    const rawPath   = f.file_path  || f.raw?.file_path || '';
+    const shortPath = rawPath.length > 30 ? '…' + rawPath.slice(-28) : rawPath;
+    return `
+      <div class="finding-row">
+        <span class="sev ${sev}">${sev.slice(0,3).toUpperCase()}</span>
+        <div class="f-info">
+          <div class="f-title" title="${esc(f.title || '')}">${esc(f.title || 'Unknown finding')}</div>
+          <div class="f-meta" title="${esc(rawPath)}">${ruleId}${shortPath ? ' · ' + shortPath : ''}${vuln ? ' · ' + vuln : ''}</div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+/* ══════════════════════════════════════════════════
+   RESULT RENDER
+══════════════════════════════════════════════════ */
+function renderResult(data) {
+  scanResult = data;
+
+  const artType    = data.artifact_type || 'web';
+  const isApk      = artType === 'apk';
+  const beforeCnt  = data.before_scan?.finding_count ?? 0;
+  const afterCnt   = data.validation?.after_count    ?? data.validation?.after_scan?.finding_count ?? 0;
+  const verdict    = data.verdict || 'UNKNOWN';
+
+  /* KPIs */
+  document.getElementById('kType').textContent     = artType.toUpperCase();
+  document.getElementById('kTypeMode').textContent = isApk ? 'Android APK Analysis' : 'Web / HTML / ZIP Scan';
+  document.getElementById('kBefore').textContent   = beforeCnt;
+  document.getElementById('kAfter').textContent    = afterCnt;
+
+  const kv  = document.getElementById('kVerdict');
+  const kvs = document.getElementById('kVerdictSub');
+  kv.textContent       = verdict;
+  kv.style.color       = verdict === 'ACCEPT' ? 'var(--green)' : verdict === 'REJECT' ? 'var(--red)' : 'var(--amber)';
+  kvs.textContent      = verdict === 'ACCEPT' ? 'Patching validated ✓' : verdict === 'REJECT' ? 'Review required' : 'Unknown';
+
+  /* Decode pill (APK) */
+  const dpill = document.getElementById('apkDecodeBadge');
+  const ppill = document.getElementById('decodePill');
+  if (isApk) {
+    dpill.style.display = 'inline-flex';
+    if (beforeCnt > 0) {
+      dpill.className = 'decode-pill ok';
+      dpill.textContent = '✓ Decode OK';
+      ppill.className = 'decode-pill show ok';
+      ppill.textContent = '✓ Decode OK';
+    } else {
+      dpill.className = 'decode-pill pend';
+      dpill.textContent = '⚠ No manifest parsed';
+      ppill.className = 'decode-pill show pend';
+      ppill.textContent = '⚠ Decode Incomplete';
+    }
+  } else {
+    dpill.style.display = 'none';
+    ppill.className = 'decode-pill';  /* hide */
+  }
+
+  /* Findings card title */
+  document.getElementById('findTitle').textContent =
+    isApk ? 'APK Security Findings' : 'Vulnerability Findings';
+
+  /* Findings lists */
+  const beforeFindings = data.enriched?.findings || data.before_scan?.findings || [];
+  const afterFindings  = data.validation?.after_scan?.findings || [];
+  renderFindings(beforeFindings, 'listBefore');
+  renderFindings(afterFindings,  'listAfter');
+  showTab('before');
+
+  /* Run ID */
+  if (data.run_id) {
+    const ridEl = document.getElementById('runIdLine');
+    ridEl.style.display = 'block';
+    ridEl.textContent   = `run: ${data.run_id}`;
+  }
+
+  /* Artifacts */
+  buildArtifacts(data, verdict);
+
+  /* Console summary */
+  log(`Scan complete — type=${artType} verdict=${verdict}`, 's');
+  if (beforeCnt > 0)
+    log(`Findings: ${beforeCnt} before → ${afterCnt} after patching.`, beforeCnt > afterCnt ? 's' : 'w');
+  else
+    log('No vulnerabilities detected in initial scan.', 'i');
+  if (data.patch_db_entries)
+    log(`Patch DB now contains ${data.patch_db_entries} entries.`, 'i');
+  if (data.exploit_verification?.summary)
+    log(data.exploit_verification.summary, data.exploit_verification.safe ? 's' : 'w');
+  if (data.validation?.patch_apply_results) {
+    const pr = data.validation.patch_apply_results;
+    log(`Patch results — applied:${pr.patched_count} failed:${pr.failed_count} skipped:${pr.skipped_count}`, 'i');
+  }
+}
+
+/* ══════════════════════════════════════════════════
+   BUILD ARTIFACTS SECTION
+══════════════════════════════════════════════════ */
+function buildArtifacts(data, verdict) {
+  const card = document.getElementById('artifactsCard');
+  const row  = document.getElementById('artifactsRow');
+  const vp   = document.getElementById('vPill');
+
+  vp.className  = `verdict-pill ${verdict === 'ACCEPT' ? 'accept' : verdict === 'REJECT' ? 'reject' : 'pend'}`;
+  vp.textContent = verdict;
+
+  const items = [];
+  if (data.report_path)
+    items.push({ icon: '📄', name: 'HTML Security Report',  sub: 'report.html',         href: `/artifact?path=${enc(data.report_path)}` });
+  if (data.patched_file) {
+    const bn = baseName(data.patched_file);
+    items.push({ icon: '🩹', name: 'Patched File',          sub: bn, href: `/artifact?path=${enc(data.patched_file)}` });
+  }
+  if (data.patched_bundle_zip) {
+    const bn = baseName(data.patched_bundle_zip);
+    items.push({ icon: '📦', name: 'Patched Bundle ZIP',    sub: bn, href: `/artifact?path=${enc(data.patched_bundle_zip)}`, dl: true });
+  }
+  if (data.result_path)
+    items.push({ icon: '🗂️', name: 'Full JSON Result',       sub: 'result.json',         href: `/artifact?path=${enc(data.result_path)}` });
+
+  if (items.length === 0) {
+    row.innerHTML = '<span class="no-artifacts">No downloadable artifacts generated.</span>';
+  } else {
+    row.innerHTML = items.map(a => `
+      <a class="artifact-link" href="${a.href}" target="_blank" ${a.dl ? 'download' : ''}>
+        <span class="a-icon">${a.icon}</span>
+        <div class="a-label">
+          <span class="a-name">${esc(a.name)}</span>
+          <span class="a-sub" title="${esc(a.sub)}">${esc(a.sub)}</span>
+        </div>
+      </a>`).join('');
+  }
+  card.style.display = 'block';
+}
+
+/* ══════════════════════════════════════════════════
+   PIPELINE SIMULATION
+══════════════════════════════════════════════════ */
+function simulatePipeline(stages, logMsgs) {
+  const n = stages.length;
+  let i = 0;
+  simTimer = setInterval(() => {
+    if (i > 0) setAgent(i - 1, 'done', 'Done ✓');
+    if (i < n) {
+      setAgent(i, 'active', 'Running…');
+      const pct = Math.round(((i + 0.5) / n) * 88);
+      setProgress(pct, `[${i+1}/${n}] ${stages[i].name}…`);
+      if (logMsgs[i]) log(logMsgs[i], 'i');
+      i++;
+    } else {
+      clearInterval(simTimer);
+    }
+  }, 420);
+}
+
+/* ══════════════════════════════════════════════════
+   FILE SELECTION
+══════════════════════════════════════════════════ */
+const fileInput = document.getElementById('fileInput');
+const dropZone  = document.getElementById('dropZone');
+const runBtn    = document.getElementById('runBtn');
+
+fileInput.addEventListener('change', () => {
+  const f = fileInput.files[0];
+  if (!f) return;
+  applyFile(f);
+});
+
+dropZone.addEventListener('dragover',  e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+dropZone.addEventListener('dragleave', ()  => dropZone.classList.remove('drag-over'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('drag-over');
+  const f = e.dataTransfer.files[0];
+  if (!f) return;
+  const dt = new DataTransfer();
+  dt.items.add(f);
+  fileInput.files = dt.files;
+  applyFile(f);
+});
+
+function applyFile(file) {
+  const ext   = file.name.split('.').pop().toLowerCase();
+  mode        = ext === 'apk' ? 'apk' : 'web';
+
+  /* File chip */
+  const chip  = document.getElementById('fileChip');
+  const cExt  = document.getElementById('chipExt');
+  const cName = document.getElementById('chipName');
+  const cMeta = document.getElementById('chipMeta');
+  const cType = document.getElementById('chipType');
+  chip.classList.add('show');
+  cExt.className    = `chip-ext ${mode}`;
+  cExt.textContent  = mode.toUpperCase();
+  cName.textContent = file.name;
+  cName.title       = file.name;
+  cMeta.textContent = fmtBytes(file.size);
+  cType.className   = `chip-type ${mode}`;
+  cType.textContent = mode === 'apk' ? 'APK / Android Workflow' : 'Web / HTML Workflow';
+
+  /* Mode tag */
+  const mt   = document.getElementById('modeTag');
+  mt.className   = `mode-tag ${mode}`;
+  mt.textContent = mode === 'apk' ? '📱 APK Android' : '🌐 Web HTML';
+
+  /* Pipeline */
+  const stages = mode === 'apk' ? APK_STAGES : WEB_STAGES;
+  buildPipeline(stages);
+  resetPipeline(stages);
+
+  /* Decode pill */
+  const dp = document.getElementById('decodePill');
+  if (mode === 'apk') {
+    dp.className  = 'decode-pill show pend';
+    dp.textContent = '⏳ Decode Pending';
+  } else {
+    dp.className  = 'decode-pill show ok';
+    dp.textContent = '🌐 Web Mode';
+  }
+
+  setProgress(0, 'Pipeline ready — press Run to start');
+  runBtn.disabled = false;
+  log(`File selected: ${file.name} (${fmtBytes(file.size)}, mode=${mode})`, 'i');
+}
+
+/* ══════════════════════════════════════════════════
+   OLLAMA TOGGLE
+══════════════════════════════════════════════════ */
+document.getElementById('useOllama').addEventListener('change', function () {
+  const mr = document.getElementById('modelRow');
+  mr.style.opacity       = this.checked ? '1' : '.38';
+  mr.style.pointerEvents = this.checked ? 'auto' : 'none';
+});
+
+/* ══════════════════════════════════════════════════
+   RUN SCAN
+══════════════════════════════════════════════════ */
+runBtn.addEventListener('click', async () => {
+  const file = fileInput.files[0];
+  if (!file) return;
+
+  const stages  = mode === 'apk' ? APK_STAGES : WEB_STAGES;
+  const logMsgs = mode === 'apk' ? APK_LOG_MSGS : WEB_LOG_MSGS;
+  t0 = Date.now();
+
+  /* Reset */
+  resetPipeline(stages);
+  setProgress(0, 'Uploading artifact…');
+  document.getElementById('artifactsCard').style.display  = 'none';
+  document.getElementById('listBefore').innerHTML = '<div class="f-empty"><div class="f-empty-icon">⏳</div>Scanning…</div>';
+  document.getElementById('listAfter').innerHTML  = '<div class="f-empty"><div class="f-empty-icon">⏳</div>Scanning…</div>';
+  ['kBefore','kAfter','kVerdict','kType'].forEach(id => {
+    const el = document.getElementById(id);
+    el.textContent  = '—';
+    el.style.color  = '';
+  });
+  document.getElementById('kVerdictSub').textContent = 'Pending scan';
+  clearLog();
+
+  setSys('run', 'SCANNING');
+  runBtn.disabled = true;
+  runBtn.classList.add('scanning');
+  runBtn.textContent = '⏳  Scanning…';
+
+  log(`Starting ${mode.toUpperCase()} scan: ${file.name}`, 'i');
+  log(`Size: ${fmtBytes(file.size)} · Ollama: ${document.getElementById('useOllama').checked}`, 'i');
+
+  simulatePipeline(stages, logMsgs);
+
+  const fd = new FormData();
+  fd.append('file', file);
+  fd.append('use_ollama', document.getElementById('useOllama').checked ? 'true' : '');
+  fd.append('ollama_model', document.getElementById('ollamaModel').value);
+
+  try {
+    const res  = await fetch('/api/scan', { method: 'POST', body: fd });
+    const data = await res.json();
+
+    clearInterval(simTimer);
+
+    if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+
+    stages.forEach((_, i) => setAgent(i, 'done', 'Done ✓'));
+    setProgress(100, 'Pipeline complete ✓');
+    setSys('ok', 'COMPLETE');
+    renderResult(data);
+
+  } catch (err) {
+    clearInterval(simTimer);
+    setProgress(0, 'Pipeline failed');
+    setSys('fail', 'ERROR');
+    log('Scan failed: ' + err.message, 'e');
+    document.querySelectorAll('.agent-card.active').forEach(c => {
+      c.className = 'agent-card err';
+      c.querySelector('.agent-status-txt').textContent = 'Failed';
+    });
+  } finally {
+    runBtn.disabled   = false;
+    runBtn.classList.remove('scanning');
+    runBtn.textContent = '⚡\u00A0\u00A0Run Security Scan';
+  }
+});
+
+/* ══════════════════════════════════════════════════
+   UTILITIES
+══════════════════════════════════════════════════ */
+function esc(s) {
+  return String(s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#039;');
+}
+
+function enc(s) { return encodeURIComponent(s); }
+
+function fmtBytes(b) {
+  if (b < 1024)    return b + ' B';
+  if (b < 1048576) return (b/1024).toFixed(1) + ' KB';
+  return (b/1048576).toFixed(2) + ' MB';
+}
+
+function baseName(p) {
+  const bn = (p || '').replace(/\\/g,'/').split('/').pop() || p;
+  return bn.length > 32 ? '…' + bn.slice(-30) : bn;
+}
+
+/* ══════════════════════════════════════════════════
+   INIT
+══════════════════════════════════════════════════ */
+buildPipeline(WEB_STAGES);   // default until file selected
+</script>
+
+</body>
+</html>

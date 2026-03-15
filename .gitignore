@@ -1,0 +1,17 @@
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.db
+*.sqlite3
+.env
+.env.*
+runs/
+uploads/
+logs/
+*.log
+models/
+data/processed/
+.cloudflared/
+.DS_Store

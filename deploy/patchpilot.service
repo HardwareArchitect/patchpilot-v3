@@ -1,0 +1,13 @@
+[Unit]
+Description=PatchPilot v3.1 FastAPI Server
+After=network.target
+
+[Service]
+User=piee
+WorkingDirectory=/home/piee/PatchPilot
+ExecStart=/home/piee/PatchPilot/venv/bin/uvicorn api.main:app --host 0.0.0.0 --port 8090
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

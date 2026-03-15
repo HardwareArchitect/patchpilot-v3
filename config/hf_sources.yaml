@@ -1,0 +1,8 @@
+datasets:
+  - name: "code-rag-bench/programming-solutions"
+    subset: null
+    split: "train[:200]"
+
+output:
+  raw_dir: "data/raw"
+  processed_file: "data/processed/patchpilot_train.jsonl"

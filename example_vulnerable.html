@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html>
+<head><title>PatchPilot Example</title></head>
+<body>
+  <button onclick="alert('hi')">Click</button>
+  <script>
+    const userInput = '{"a":1}';
+    const data = eval("(" + userInput + ")");
+    document.getElementById("out").innerHTML = userInput;
+    fetch("http://example.com/api");
+  </script>
+  <div id="out"></div>
+</body>
+</html>
